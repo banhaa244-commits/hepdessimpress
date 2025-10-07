@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Help Desk Simpress - Sistema de Suporte para Impressoras</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWixl8QWw400KjWkY5X5QYg5V5P5O5Q5E5Q5Q5Q5E5Q5Q5E5Q5Q5E5Q5Q5E5Q5Q5Q==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  
+</head>
+<body class="theme-light">
+    <div class="toast-container" id="toastContainer"></div>
+
+    <div id="loginScreen" class="login-container">
+        <div class="login-box">
+            <div class="logo">
+                <h1>  Help Desk Simpress</h1>
+                <p>Sistema Especializado em Suporte para Impressoras</p>
+            </div>
+            <div id="loginError" class="error-message"></div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>logim</label>
+                    <input type="text" id="username" placeholder="Digite seu usuário" required autocomplete="username">
+                    <div class="form-error">Usuário obrigatório</div>
+                </div>
+                <div class="form-group">
+                    <label>Senha </label>
+                    <input type="password" id="password" placeholder="Digite sua senha" required autocomplete="current-password">
+                    <div class="form-error">Senha obrigatória</div>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <div class="loading-spinner"></div>
+                    <span><i class="fas fa-sign-in-alt"></i> Entrar no Sistema</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div id="adminDashboard" class="dashboard">
+        <div class="header">
+            <div class="header-left">
+                <h2>🖨️ Help Desk Simpress</h2>
+            </div>
+            <div class="theme-toggle">
+                <span>Modo Escuro</span>
+                <label class="toggle-switch" for="theme-switch-admin">
+                    <input type="checkbox" id="theme-switch-admin">
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+            <div class="user-info">
+                <div class="user-avatar" id="adminUserAvatar">A</div>
+                <div class="user-details">
+                    <span class="user-name" id="adminUserName"></span>
+                    <span class="user-role" id="adminUserEmail"></span>
+                </div>
+                <button class="btn-logout" onclick="logout()">Sair</button>
+            </div>
+        </div>
+
+        <div class="nav-tabs" id="adminNavTabs">
+            <button class="nav-tab active" data-tab="overview" onclick="showTab('overview', 'admin', event)"><i class="fas fa-chart-line"></i> Visão Geral</button>
+            <button class="nav-tab" data-tab="tickets" onclick="showTab('tickets', 'admin', event)"><i class="fas fa-ticket-alt"></i> Chamados</button>
+            <button class="nav-tab" data-tab="users" onclick="showTab('users', 'admin', event)"><i class="fas fa-users"></i> Usuários</button>
+            <button class="nav-tab" data-tab="reports" onclick="showTab('reports', 'admin', event)"><i class="fas fa-chart-bar"></i> Relatórios</button>
+        </div>
+
+        <div class="main-content">
+            <div id="overview" class="tab-content active">
+                <h1 style="font-size: 2rem; margin-bottom: 1.5rem; font-weight: 800;">Dashboard de Suporte para Impressoras</h1>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Total de Chamados</div>
+                        <div class="stat-value" id="adminTotalTickets">0</div>
+                    </div>
+                    <div class="stat-card warning">
+                        <div class="stat-label">Chamados Abertos</div>
+                        <div class="stat-value" id="adminOpenTickets">0</div>
+                    </div>
+                    <div class="stat-card success">
+                        <div class="stat-label">Chamados Fechados (Mês)</div>
+                        <div class="stat-value" id="adminClosedTickets">0</div>
+                    </div>
+                    <div class="stat-card danger">
+                        <div class="stat-label">Fora do SLA (Alto)</div>
+                        <div class="stat-value" id="adminSLAExpired">0</div>
+                    </div>
+                </div>
+
+                <div class="chart-grid">
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">Status dos Chamados</h3></div>
+                        <div class="chart-container"><canvas id="statusChart"></canvas></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">Chamados por Tipo de Problema</h3></div>
+                        <div class="chart-container"><canvas id="categoryChart"></canvas></div>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top: 1.5rem;">
+                    <div class="card-header">
+                        <h3 class="card-title">Chamados Abertos Recentes</h3>
+                        <button class="btn btn-primary btn-small" onclick="showTab('tickets', 'admin')"><i class="fas fa-search"></i> Ver Todos</button>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Título</th>
+                                    <th>Usuário</th>
+                                    <th>Tipo de Problema</th>
+                                    <th>Prioridade</th>
+                                    <th>Status</th>
+                                    <th>SLA 24h</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminRecentTicketsTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tickets" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Gerenciar Chamados de Impressoras</h3>
+                        <div style="display: flex; gap: 1rem; align-items: center;">
+                             <select id="adminFilterPriority" onchange="filterAdminTickets()">
+                                <option value="all">Todas as Prioridades</option>
+                                <option value="High">Alta</option>
+                                <option value="Medium">Média</option>
+                                <option value="Low">Baixa</option>
+                            </select>
+                            <select id="adminFilterStatus" onchange="filterAdminTickets()">
+                                <option value="all">Todos os Status</option>
+                                <option value="Open">Aberto</option>
+                                <option value="In Progress">Em Andamento</option>
+                                <option value="Closed">Fechado</option>
+                            </select>
+                            <button class="btn btn-primary btn-small" id="btnExportarRelatorio">
+                                <i class="fas fa-file-export"></i> Exportar Relatório
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Título</th>
+                                    <th>Usuário</th>
+                                    <th>Loja</th>
+                                    <th>Tipo de Problema</th>
+                                    <th>Prioridade</th>
+                                    <th>Status</th>
+                                    <th>Data</th>
+                                    <th>SLA</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminAllTicketsTable"></tbody>
+                        </table>
+                        <div id="adminTicketsEmpty" class="empty-state" style="display: none;">
+                            <div class="empty-state-icon"><i class="fas fa-box-open"></i></div>
+                            <div class="empty-state-text">Nenhum chamado encontrado com o filtro aplicado.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="users" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Gerenciar Usuários e Lojas</h3>
+                        <button class="btn btn-primary btn-small" onclick="openCreateUserModal()">
+                            <i class="fas fa-user-plus"></i> Novo Usuário
+                        </button>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Nome</th>
+                                    <th>Usuário</th>
+                                    <th>E-mail</th>
+                                    <th>Loja</th>
+                                    <th>Perfil</th>
+                                    <th>Chamados</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminUsersTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="reports" class="tab-content">
+                <h1 style="font-size: 2rem; margin-bottom: 1.5rem; font-weight: 800;">Relatórios Detalhados</h1>
+                <div class="chart-grid">
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">Chamados por Prioridade</h3></div>
+                        <div class="chart-container"><canvas id="priorityChart"></canvas></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">Abertura de Chamados (Últimos 7 dias)</h3></div>
+                        <div class="chart-container"><canvas id="dailyTicketsChart"></canvas></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="userDashboard" class="dashboard">
+        <div class="header">
+            <div class="header-left">
+                <h2>🖨️ Help Desk Simpress</h2>
+            </div>
+             <div class="theme-toggle">
+                <span>Modo Escuro</span>
+                <label class="toggle-switch" for="theme-switch-user">
+                    <input type="checkbox" id="theme-switch-user">
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+            <div class="user-info">
+                <div class="user-avatar" id="userUserAvatar">U</div>
+                <div class="user-details">
+                    <span class="user-name" id="userUserName"></span>
+                    <span class="user-role" id="userUserEmail"></span>
+                </div>
+                <button class="btn-logout" onclick="logout()">Sair</button>
+            </div>
+        </div>
+
+        <div class="nav-tabs" id="userNavTabs">
+            <button class="nav-tab active" data-tab="user-new-ticket" onclick="showTab('user-new-ticket', 'user', event)"><i class="fas fa-plus-circle"></i> Novo Chamado</button>
+            <button class="nav-tab" data-tab="user-my-tickets" onclick="showTab('user-my-tickets', 'user', event)"><i class="fas fa-history"></i> Meus Chamados</button>
+            <button class="nav-tab" data-tab="user-faq" onclick="showTab('user-faq', 'user', event)"><i class="fas fa-question-circle"></i> Base de Conhecimento</button>
+        </div>
+
+        <div class="main-content">
+            <div id="user-new-ticket" class="tab-content active">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fas fa-print"></i> Abrir Novo Chamado para Impressora</h3>
+                    </div>
+                    <form id="newTicketForm">
+                        <div id="ticketSuccess" class="success-message"><i class="fas fa-check-circle"></i> Chamado aberto com sucesso! ID: <span id="newTicketId"></span></div>
+                        <div id="ticketError" class="error-message"><i class="fas fa-times-circle"></i> Ocorreu um erro ao abrir o chamado.</div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="ticketCategory">Tipo de Problema</label>
+                                <select id="ticketCategory" required>
+                                    <option value="">Selecione o Tipo de Problema</option>
+                                    <option value="Atolamento de Papel">Atolamento de Papel</option>
+                                    <option value="Falta de Toner/Tinta">Falta de Toner/Tinta</option>
+                                    <option value="Erro de Impressão">Erro de Impressão</option>
+                                    <option value="Problema de Conexão">Problema de Conexão</option>
+                                    <option value="Manutenção Preventiva">Manutenção Preventiva</option>
+                                    <option value="Outros">Outros Problemas</option>
+                                </select>
+                                <div class="form-error">Selecione o tipo de problema</div>
+                            </div>
+                            <div class="form-group">
+                                <label for="ticketPriority">Prioridade</label>
+                                <select id="ticketPriority" required>
+                                    <option value="Low">Baixa</option>
+                                    <option value="Medium">Média</option>
+                                    <option value="High">Alta</option>
+                                </select>
+                                <div class="form-error">Selecione uma prioridade</div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="ticketTitle">Título do Chamado</label>
+                            <input type="text" id="ticketTitle" placeholder="Ex: Impressora HP LaserJet 400 não imprime" required>
+                            <div class="form-error">Título é obrigatório (mínimo 5 caracteres)</div>
+                        </div>
+
+                        <div class="suggestions">
+                            <div class="suggestions-title">📢 Dica: Soluções Rápidas para Impressoras</div>
+                            <div id="suggestionsList">
+                                <div class="suggestion-item">
+                                    <i class="fas fa-lightbulb"></i> Verifique se o cabo de energia está conectado.
+                                </div>
+                                <div class="suggestion-item">
+                                    <i class="fas fa-lightbulb"></i> Tente reiniciar a impressora e o computador.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="ticketDescription">Descrição Detalhada do Problema</label>
+                            <textarea id="ticketDescription" placeholder="Descreva o problema com o máximo de detalhes. Ex: Qual impressora, modelo, qual erro aparece, o que foi tentado, se há papel atolado, etc." required></textarea>
+                            <div class="form-error">Descrição é obrigatória (mínimo 20 caracteres)</div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                             <div class="loading-spinner"></div>
+                            <span><i class="fas fa-paper-plane"></i> Enviar Chamado</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div id="user-my-tickets" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Meus Chamados de Impressoras</h3>
+                        <select id="userFilterStatus" onchange="filterUserTickets()">
+                            <option value="all">Todos os Status</option>
+                            <option value="Open">Aberto</option>
+                            <option value="In Progress">Em Andamento</option>
+                            <option value="Closed">Fechado</option>
+                        </select>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Título</th>
+                                    <th>Tipo de Problema</th>
+                                    <th>Prioridade</th>
+                                    <th>Status</th>
+                                    <th>Data Abertura</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="userTicketsTable"></tbody>
+                        </table>
+                        <div id="userTicketsEmpty" class="empty-state" style="display: none;">
+                            <div class="empty-state-icon"><i class="fas fa-box-open"></i></div>
+                            <div class="empty-state-text">Você ainda não abriu chamados com o filtro selecionado.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="user-faq" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fas fa-book"></i> Base de Conhecimento para Impressoras</h3>
+                    </div>
+                    <div class="suggestions">
+                        <div class="suggestions-title">Pesquise por soluções comuns para impressoras:</div>
+                        <input type="text" id="faqSearch" placeholder="Ex: 'Atolamento de papel' ou 'toner acabando'" style="width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); color: var(--text);">
+                        <div id="faqResults" style="margin-top: 1rem;">
+                            </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="ticketDetailModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Detalhes do Chamado #<span id="modalTicketId"></span></h3>
+                <button type="button" class="btn-close" onclick="closeModal('ticketDetailModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="detail-grid">
+                    <div class="detail-item"><strong>Status</strong><p id="modalStatus"></p></div>
+                    <div class="detail-item"><strong>Prioridade</strong><p id="modalPriority"></p></div>
+                    <div class="detail-item"><strong>Aberto em</strong><p id="modalDate"></p></div>
+                    <div class="detail-item"><strong>SLA (24h)</strong><p id="modalSLA"></p></div>
+                    <div class="detail-item"><strong>Usuário</strong><p id="modalUser"></p></div>
+                    <div class="detail-item"><strong>Loja</strong><p id="modalStore"></p></div>
+                    <div class="detail-item"><strong>Tipo de Problema</strong><p id="modalCategory"></p></div>
+                    <div class="detail-item"><strong>Título</strong><p id="modalTitle"></p></div>
+                </div>
+                
+                <h4>Descrição:</h4>
+                <p id="modalDescription" style="margin-bottom: 1.5rem; white-space: pre-wrap;"></p>
+
+                <h4>Histórico e Respostas:</h4>
+                <div id="modalHistory">
+                    </div>
+                
+                <form id="updateTicketForm" style="margin-top: 1.5rem;">
+                    <h5 style="margin-bottom: 0.75rem; font-weight: 700;">Atualizar Chamado</h5>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="updateStatus">Novo Status</label>
+                            <select id="updateStatus">
+                                <option value="Open">Aberto</option>
+                                <option value="In Progress">Em Andamento</option>
+                                <option value="Closed">Fechado</option>
+                            </select>
+                        </div>
+                         <div class="form-group">
+                            <label for="updatePriority">Nova Prioridade</label>
+                            <select id="updatePriority">
+                                <option value="Low">Baixa</option>
+                                <option value="Medium">Média</option>
+                                <option value="High">Alta</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="updateComment">Adicionar Comentário/Solução (Opcional)</label>
+                        <textarea id="updateComment" placeholder="Adicione uma nota sobre a atualização ou solução aplicada."></textarea>
+                    </div>
+                    <div class="modal-actions">
+                         <button type="button" class="btn btn-danger" id="btnDeleteTicket" onclick="deleteTicket()">
+                            <i class="fas fa-trash-alt"></i> Excluir
+                        </button>
+                        <button type="submit" class="btn btn-primary" id="btnUpdateTicket">
+                            <div class="loading-spinner"></div>
+                            <span><i class="fas fa-sync-alt"></i> Salvar Atualização</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div id="userModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="userModalTitle">Novo Usuário</h3>
+                <button type="button" class="btn-close" onclick="closeModal('userModal')">&times;</button>
+            </div>
+            <form id="userForm">
+                <input type="hidden" id="userId">
+                 <div id="userFormSuccess" class="success-message"><i class="fas fa-check-circle"></i> Usuário salvo com sucesso!</div>
+                <div class="form-group">
+                    <label for="userName">Nome Completo</label>
+                    <input type="text" id="userName" required>
+                    <div class="form-error">Nome é obrigatório</div>
+                </div>
+                 <div class="form-row">
+                    <div class="form-group">
+                        <label for="userUsername">Usuário</label>
+                        <input type="text" id="userUsername" required>
+                        <div class="form-error">Usuário é obrigatório</div>
+                    </div>
+                     <div class="form-group">
+                        <label for="userEmail">E-mail</label>
+                        <input type="email" id="userEmail" required>
+                        <div class="form-error">E-mail válido é obrigatório</div>
+                    </div>
+                 </div>
+                 <div class="form-row">
+                    <div class="form-group">
+                        <label for="userStore">Loja</label>
+                        <input type="text" id="userStore" required>
+                        <div class="form-error">Loja é obrigatória</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="userRole">Perfil</label>
+                        <select id="userRole" required>
+                            <option value="user">Usuário</option>
+                            <option value="admin">Administrador</option>
+                        </select>
+                        <div class="form-error">Perfil é obrigatório</div>
+                    </div>
+                 </div>
+                 <div class="form-group">
+                    <label for="userPassword">Senha (mínimo 6 caracteres)</label>
+                    <input type="password" id="userPassword" required>
+                    <div class="form-error">Senha é obrigatória</div>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <div class="loading-spinner"></div>
+                        <span><i class="fas fa-save"></i> Salvar Usuário</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

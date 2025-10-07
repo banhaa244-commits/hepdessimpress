@@ -1,0 +1,14 @@
+{
+  "name": "help-desk-simpress",
+  "version": "1.0.0",
+  "description": "Sistema de Help Desk para Impressoras",
+  "scripts": {
+    "dev": "vercel dev"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.38.0"
+  },
+  "devDependencies": {
+    "vercel": "^28.16.0"
+  }
+}
